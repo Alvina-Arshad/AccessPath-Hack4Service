@@ -1,0 +1,265 @@
+{
+  "generatedAt": "2026-12-18T19:40:13.459Z",
+  "durationMs": 186,
+  "classification": {
+    "passed": 20,
+    "total": 20,
+    "cases": [
+      {
+        "id": "C01",
+        "description": "All essential and preferred requirements confirmed",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C02",
+        "description": "Essential requirement unavailable at a required stage",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C03",
+        "description": "Only a preferred requirement unmet",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C04",
+        "description": "Essential requirement not stated anywhere",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C05",
+        "description": "Empty profile — no requirements selected",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C06",
+        "description": "Requirements selected but none applies to the stages",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C07",
+        "description": "High aggregate score does not hide one essential blocker",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C08",
+        "description": "Blocker at an optional final stage is not a critical failure point",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C09",
+        "description": "Blocker at an optional stage that a required stage depends on is critical",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C10",
+        "description": "Unavailable accommodation cannot be part of a plan",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C11",
+        "description": "Confirmed accommodation resolves the blocker",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C12",
+        "description": "Accommodation with unknown availability is only conditional",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C13",
+        "description": "Accommodation whose prerequisite is missing has no effect",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C14",
+        "description": "Simulation assumes an unverified accommodation and labels it",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C15",
+        "description": "Waiting time slightly over a preferred limit is a minor inconvenience",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C16",
+        "description": "Unknown walking distance with an essential limit needs verification",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C17",
+        "description": "A longer step-free route can create a new walking conflict",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C18",
+        "description": "\"Not applicable\" stage data excludes a requirement",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C19",
+        "description": "Multiple simultaneous requirements across categories",
+        "passed": true,
+        "detail": "as expected"
+      },
+      {
+        "id": "C20",
+        "description": "No stage information at all is never reported as accessible",
+        "passed": true,
+        "detail": "as expected"
+      }
+    ]
+  },
+  "criticalFailure": {
+    "passed": 8,
+    "total": 8
+  },
+  "unknownHandling": {
+    "passed": 32,
+    "total": 32,
+    "detail": "Each demo journey with all stage information removed, for every preset and synthetic profile."
+  },
+  "extraction": {
+    "cases": 30,
+    "truePositives": 32,
+    "falsePositives": 0,
+    "falseNegatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "misses": []
+  },
+  "extractionHeldOut": {
+    "cases": 20,
+    "truePositives": 9,
+    "falsePositives": 1,
+    "falseNegatives": 13,
+    "precision": 0.9,
+    "recall": 0.4090909090909091,
+    "f1": 0.5625000000000001,
+    "misses": [
+      {
+        "id": "H01",
+        "missed": [
+          "step_free_access:unavailable"
+        ],
+        "extra": []
+      },
+      {
+        "id": "H03",
+        "missed": [
+          "step_free_access:alternative"
+        ],
+        "extra": [
+          "step_free_access:confirmed"
+        ]
+      },
+      {
+        "id": "H04",
+        "missed": [
+          "written_announcements:confirmed"
+        ],
+        "extra": []
+      },
+      {
+        "id": "H05",
+        "missed": [
+          "written_announcements:unavailable"
+        ],
+        "extra": []
+      },
+      {
+        "id": "H06",
+        "missed": [
+          "captioned_instructions:alternative"
+        ],
+        "extra": []
+      },
+      {
+        "id": "H09",
+        "missed": [
+          "processing_time:unavailable"
+        ],
+        "extra": []
+      },
+      {
+        "id": "H10",
+        "missed": [
+          "screen_reader_documents:confirmed"
+        ],
+        "extra": []
+      },
+      {
+        "id": "H12",
+        "missed": [
+          "text_communication:unavailable"
+        ],
+        "extra": []
+      },
+      {
+        "id": "H13",
+        "missed": [
+          "predictable_schedule:confirmed"
+        ],
+        "extra": []
+      },
+      {
+        "id": "H14",
+        "missed": [
+          "high_contrast_signage:confirmed"
+        ],
+        "extra": []
+      },
+      {
+        "id": "H16",
+        "missed": [
+          "step_free_access:unavailable"
+        ],
+        "extra": []
+      },
+      {
+        "id": "H18",
+        "missed": [
+          "advance_information:unavailable"
+        ],
+        "extra": []
+      },
+      {
+        "id": "H20",
+        "missed": [
+          "reduced_walking:confirmed"
+        ],
+        "extra": []
+      }
+    ]
+  },
+  "optimizer": {
+    "scenarioPairs": 32,
+    "randomScenarios": 150,
+    "dpOptimal": 182,
+    "dpTotal": 182,
+    "minimumOptimal": 182,
+    "minimumTotal": 182,
+    "neverUnavailable": true,
+    "dependenciesSatisfied": true,
+    "requirementsUnchanged": true,
+    "failures": []
+  }
+}

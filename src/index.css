@@ -1,0 +1,434 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Design tokens. Colors come from CSS variables so themes switch at runtime.
+   All text/background pairs used below were checked against WCAG AA (4.5:1).
+--------------------------------------------------------------------------- */
+@theme inline {
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-app: var(--ap-bg);
+  --color-surface: var(--ap-surface);
+  --color-subtle: var(--ap-surface-2);
+  --color-ink: var(--ap-text);
+  --color-ink-2: var(--ap-text-2);
+  --color-muted: var(--ap-muted);
+  --color-brand: var(--ap-brand);
+  --color-brand-hover: var(--ap-brand-hover);
+  --color-brand-soft: var(--ap-brand-soft);
+  --color-on-brand: var(--ap-on-brand);
+  --color-line: var(--ap-border);
+  --color-line-strong: var(--ap-border-strong);
+  --color-control: var(--ap-control);
+  --color-ok: var(--ap-ok);
+  --color-ok-bg: var(--ap-ok-bg);
+  --color-warn: var(--ap-warn);
+  --color-warn-bg: var(--ap-warn-bg);
+  --color-crit: var(--ap-crit);
+  --color-crit-bg: var(--ap-crit-bg);
+  --color-info: var(--ap-info);
+  --color-info-bg: var(--ap-info-bg);
+  --color-focus: var(--ap-focus);
+  --color-bar-track: var(--ap-bar-track);
+}
+
+@theme {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.0625rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.375rem;
+  --text-md: 1rem;
+  --text-md--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 2rem;
+  --text-2xl: 1.625rem;
+  --text-2xl--line-height: 2.125rem;
+  --text-kpi: 1.75rem;
+  --text-kpi--line-height: 2.125rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04);
+  --shadow-pop: 0 10px 30px rgb(15 23 42 / 0.14), 0 2px 6px rgb(15 23 42 / 0.06);
+}
+
+:root {
+  color-scheme: light;
+  --ap-bg: #f6f8fb;
+  --ap-surface: #ffffff;
+  --ap-surface-2: #f1f5f9;
+  --ap-text: #1e293b;
+  --ap-text-2: #526174;
+  --ap-muted: #5e6e82;
+  --ap-brand: #416c92;
+  --ap-brand-hover: #315777;
+  --ap-brand-soft: #eaf1f8;
+  --ap-on-brand: #ffffff;
+  --ap-border: #e0e6ee;
+  --ap-border-strong: #cbd5e1;
+  --ap-control: #7c8ca0;
+  --ap-ok: #26705f;
+  --ap-ok-bg: #eaf4ef;
+  --ap-warn: #925721;
+  --ap-warn-bg: #fff4e5;
+  --ap-crit: #a33d3d;
+  --ap-crit-bg: #fdeded;
+  --ap-info: #315f87;
+  --ap-info-bg: #eaf1f8;
+  --ap-focus: #2f6fa3;
+  --ap-bar-track: #e6ebf1;
+  --ap-focus-width: 2px;
+}
+
+[data-theme="contrast"] {
+  color-scheme: light;
+  --ap-bg: #ffffff;
+  --ap-surface: #ffffff;
+  --ap-surface-2: #f2f2f2;
+  --ap-text: #000000;
+  --ap-text-2: #1a1a1a;
+  --ap-muted: #2b2b2b;
+  --ap-brand: #0a3d6b;
+  --ap-brand-hover: #062947;
+  --ap-brand-soft: #dce9f5;
+  --ap-on-brand: #ffffff;
+  --ap-border: #4d4d4d;
+  --ap-border-strong: #1a1a1a;
+  --ap-control: #000000;
+  --ap-ok: #0b5a35;
+  --ap-ok-bg: #e3f4ea;
+  --ap-warn: #7a3e00;
+  --ap-warn-bg: #fff0d6;
+  --ap-crit: #8b0000;
+  --ap-crit-bg: #ffe5e5;
+  --ap-info: #0a3d6b;
+  --ap-info-bg: #dce9f5;
+  --ap-focus: #000000;
+  --ap-bar-track: #d9d9d9;
+  --ap-focus-width: 3px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ap-bg: #0f1722;
+  --ap-surface: #16202d;
+  --ap-surface-2: #1d2937;
+  --ap-text: #e7edf4;
+  --ap-text-2: #b9c5d3;
+  --ap-muted: #9daaba;
+  --ap-brand: #8fb8de;
+  --ap-brand-hover: #a9c9e8;
+  --ap-brand-soft: #1f3347;
+  --ap-on-brand: #0f1722;
+  --ap-border: #2a3747;
+  --ap-border-strong: #3a4a5d;
+  --ap-control: #7f8fa3;
+  --ap-ok: #7ed3b2;
+  --ap-ok-bg: #12332a;
+  --ap-warn: #f2c27d;
+  --ap-warn-bg: #3a2a12;
+  --ap-crit: #f4a3a3;
+  --ap-crit-bg: #3d1c1f;
+  --ap-info: #9cc3e6;
+  --ap-info-bg: #1c3046;
+  --ap-focus: #a9c9e8;
+  --ap-bar-track: #263443;
+}
+
+/* Increased line and letter spacing (WCAG 1.4.12 text spacing). */
+[data-spacing="relaxed"] {
+  --text-xs--line-height: 1.375rem;
+  --text-sm--line-height: 1.6rem;
+  --text-base--line-height: 1.75rem;
+  --text-md--line-height: 1.9rem;
+  --text-lg--line-height: 2rem;
+}
+[data-spacing="relaxed"] body {
+  letter-spacing: 0.012em;
+  word-spacing: 0.06em;
+}
+[data-spacing="relaxed"] p {
+  margin-bottom: 0.5em;
+}
+
+@layer base {
+  html {
+    background: var(--ap-bg);
+    color: var(--ap-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv11", "ss01";
+    scroll-padding-top: 76px;
+  }
+  body {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    min-height: 100vh;
+  }
+  :focus-visible {
+    outline: var(--ap-focus-width) solid var(--ap-focus);
+    outline-offset: 2px;
+  }
+  [data-theme="contrast"] :focus-visible {
+    box-shadow: 0 0 0 6px #ffd400;
+  }
+  ::selection {
+    background: var(--ap-brand-soft);
+    color: var(--ap-text);
+  }
+  button,
+  [role="button"],
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Reduced motion: honored from the OS setting and from the in-app switch. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+@layer components {
+  .ap-control {
+    height: 2.25rem;
+    width: 100%;
+    min-width: 0;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--ap-control);
+    background: var(--ap-surface);
+    color: var(--ap-text);
+    padding: 0 0.625rem;
+    font-size: var(--text-sm);
+    line-height: 1.25rem;
+  }
+  .ap-control:hover {
+    border-color: var(--ap-text-2);
+  }
+  .ap-control[aria-invalid="true"] {
+    border-color: var(--ap-crit);
+    box-shadow: 0 0 0 1px var(--ap-crit);
+  }
+  .ap-control:disabled {
+    background: var(--ap-surface-2);
+    color: var(--ap-muted);
+  }
+  select.ap-control {
+    appearance: none;
+    padding-right: 2rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23526174' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.5rem center;
+    background-size: 1rem;
+    text-overflow: ellipsis;
+  }
+  [data-theme="dark"] select.ap-control {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23B9C5D3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+  textarea.ap-control {
+    height: auto;
+    padding: 0.5rem 0.625rem;
+    resize: vertical;
+    line-height: var(--text-sm--line-height);
+  }
+  .ap-control-sm {
+    height: 2rem;
+    font-size: var(--text-sm);
+  }
+
+  .ap-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--text-sm);
+  }
+  .ap-table th {
+    text-align: left;
+    font-weight: 600;
+    font-size: var(--text-xs);
+    letter-spacing: 0.01em;
+    color: var(--ap-text-2);
+    background: var(--ap-surface-2);
+    border-bottom: 1px solid var(--ap-border);
+    padding: 0.5rem 0.75rem;
+    white-space: nowrap;
+  }
+  .ap-table td {
+    border-bottom: 1px solid var(--ap-border);
+    padding: 0.5rem 0.75rem;
+    vertical-align: middle;
+  }
+  .ap-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .ap-table tbody tr:hover td {
+    background: color-mix(in srgb, var(--ap-surface-2) 60%, transparent);
+  }
+  .ap-table tr[aria-selected="true"] td {
+    background: var(--ap-brand-soft);
+  }
+
+  .ap-switch {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 2.125rem;
+    height: 1.25rem;
+    border-radius: 999px;
+    background: var(--ap-control);
+    transition: background 120ms ease;
+    cursor: pointer;
+  }
+  .ap-switch::after {
+    content: "";
+    position: absolute;
+    top: 0.1875rem;
+    left: 0.1875rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 999px;
+    background: #ffffff;
+    transition: transform 120ms ease;
+  }
+  .ap-switch:checked {
+    background: var(--ap-brand);
+  }
+  .ap-switch:checked::after {
+    transform: translateX(0.875rem);
+    background: var(--ap-on-brand);
+  }
+  [data-theme="dark"] .ap-switch:not(:checked)::after {
+    background: var(--ap-text);
+  }
+  .ap-switch:disabled {
+    opacity: 0.5;
+  }
+  [data-theme="contrast"] .ap-switch {
+    outline: 1px solid #000;
+  }
+
+  .ap-check {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    accent-color: var(--ap-brand);
+    cursor: pointer;
+  }
+
+  .ap-hatch {
+    background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--ap-muted) 18%, transparent) 5px 7px);
+  }
+
+  .ap-prose p + p {
+    margin-top: 0.5rem;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(15 23 42 / 0.36);
+}
+dialog[open] {
+  animation: ap-fade 140ms ease-out;
+}
+@keyframes ap-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sr-only-focusable:not(:focus):not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Print: only the document area, formatted for A4.
+--------------------------------------------------------------------------- */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 15mm;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 10.5pt;
+  }
+  .print-hide,
+  dialog {
+    display: none !important;
+  }
+  .print-area {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+  }
+  .print-area * {
+    color: #000 !important;
+    background: transparent !important;
+  }
+  .print-area section {
+    break-inside: avoid;
+  }
+  .print-main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+  }
+}
+
+/* Grid children may shrink below their content width, so wide tables scroll inside their own wrapper instead of widening the page. */
+@layer base {
+  main .grid > * { min-width: 0; }
+}
