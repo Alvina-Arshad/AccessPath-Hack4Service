@@ -15,7 +15,7 @@ for (const [route, shot] of ROUTES) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/#${route}`);
     await expect(page.locator('main h1')).toBeVisible();
-    for (const b of await page.getByRole('button', { name: 'Dismiss notification' }).all()) await b.click().catch(() => {});
+    for (const b of await page.locator('button[aria-label="Dismiss notification"]').all()) await b.click().catch(() => {});
     await page.screenshot({ path: `docs/screenshots/${shot}.png` });
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     const v = axe.violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes[0]?.target.join(' ')}`);

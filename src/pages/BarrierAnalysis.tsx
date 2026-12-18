@@ -75,7 +75,7 @@ export function BarrierAnalysis() {
             <li key={s.stageId} className="flex items-center gap-2">
               <div className={cx('w-[150px] rounded-md border px-2.5 py-2', s.status === 'blocking' ? 'border-crit/50 bg-crit-bg' : 'border-line', !s.reachable && 'ap-hatch')}>
                 <div className="text-xs text-muted">Stage {i + 1}{s.required ? '' : ' · optional'}</div>
-                <div className="line-clamp-2 text-sm font-medium text-ink">{s.stageName}</div>
+                <div className="text-sm font-medium break-words text-ink">{s.stageName}</div>
                 <div className="mt-1"><StatusBadge status={s.status} /></div>
                 {!s.reachable && <div className="mt-1 text-xs font-medium text-crit">Unreachable — blocked upstream</div>}
               </div>

@@ -55,7 +55,7 @@ export function Help() {
               </tbody>
             </table>
           </TableWrap>
-          <p className="mt-2 text-xs text-ink-2">{report ? `Ran in ${report.durationMs.toFixed(0)} ms in this browser.` : 'Press "Run evaluation in browser" to compute the results live.'} Last recorded repository run: 57 unit tests and 71 browser tests passed (see docs/TEST_REPORT.md). Perfect scores on author-written sets mostly show the rules cover the phrasings the author anticipated; real appointment letters will contain wording they miss.</p>
+          <p className="mt-2 text-xs text-ink-2">{report ? `Ran in ${report.durationMs.toFixed(0)} ms in this browser.` : 'Press "Run evaluation in browser" to compute the results live.'} Last recorded repository run: 57 unit tests and 72 browser tests passed (see docs/TEST_REPORT.md). Perfect scores on author-written sets mostly show the rules cover the phrasings the author anticipated; real appointment letters will contain wording they miss.</p>
         </Card>
         <Card title="Accessibility of this app">
           <ul className="list-disc space-y-1 pl-5 text-sm text-ink-2">

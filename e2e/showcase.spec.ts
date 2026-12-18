@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 // Captures documentation screenshots of the real application (docs/screenshots).
 const DIR = 'docs/screenshots';
-const clearToasts = async (page: import('@playwright/test').Page) => { for (const b of await page.getByRole('button', { name: 'Dismiss notification' }).all()) await b.click().catch(() => {}); };
+const clearToasts = async (page: import('@playwright/test').Page) => { for (const b of await page.locator('button[aria-label="Dismiss notification"]').all()) await b.click().catch(() => {}); };
 test.describe.configure({ mode: 'serial' });
 
 test('showcase screenshots', async ({ page }) => {
@@ -27,7 +27,7 @@ test('showcase screenshots', async ({ page }) => {
   await clearToasts(page); await page.screenshot({ path: `${DIR}/14-guided-demo.png` });
   await page.getByRole('button', { name: 'Exit demo and restore my data' }).click();
   await clearToasts(page);
-  await expect(page.getByRole('button', { name: 'Dismiss notification' })).toHaveCount(0);
+  await expect(page.locator('button[aria-label="Dismiss notification"]')).toHaveCount(0);
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#/');

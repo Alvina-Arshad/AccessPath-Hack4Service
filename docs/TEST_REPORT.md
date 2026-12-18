@@ -5,7 +5,7 @@
 | `npx eslint .` | 0 errors, 13 warnings (react-refresh only-export-components, one exhaustive-deps) |
 | `npx vitest run` | 5 files, 57/57 tests passed |
 | `npm run build` | success |
-| `npx playwright test` (Chrome, headless) | 71/71 passed |
+| `npx playwright test` (Chrome, headless) | 72/72 passed |
 
 ## Browser test coverage (`e2e/`)
 - **smoke.spec.ts:**
@@ -30,6 +30,7 @@
   - No floating chart tooltip.
   - High contrast + 150% text + reduced motion with no overflow.
 - **showcase.spec.ts:** captures screenshots 11–16.
+- **final-screens.spec.ts:** captures the final Devpost screenshots (1440 × 960).
 
 ## Bugs found and fixed in this round
 - **Skip link:** `href="#main"` was interpreted by the hash router as a route, so it opened "Page not found". It now moves focus to main.
@@ -37,7 +38,7 @@
 - **Chart tooltip:** the Recharts hover tooltip could render at the chart origin ("Panel interview" over the logo). Replaced with always-visible value labels; data tables remain.
 - **Sidebar subtitle:** overflowed the sidebar. It now wraps onto two lines at 11px.
 - **KPI labels:** were truncated on mobile. They now wrap.
-- **Toast close button:** had no accessible name and was not focusable.
+- **Toast close button:** now has an accessible name. It stays out of the tab order because the visual toast stack is `aria-hidden`; messages are announced through live regions and dismiss themselves.
 - **Info tooltip:** could leave the viewport near screen edges. It is now clamped.
 
 ## Not tested

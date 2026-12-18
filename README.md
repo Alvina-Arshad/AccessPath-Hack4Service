@@ -74,7 +74,7 @@ This is a transparent heuristic. It is not machine learning, and it is not clini
 | Check | Result |
 |---|---|
 | Unit tests (`npx vitest run`) | 57 / 57 passed |
-| Browser tests (`npx playwright test`, Chrome) | 71 / 71 passed. Includes the full workflow, guided demo, keyboard, dependencies, impossible cases, imports, persistence, axe-core on 10 pages, overflow on 10 pages × 4 widths, stage-row overlap at 5 widths, tooltip position, sidebar branding |
+| Browser tests (`npx playwright test`, Chrome) | 72 / 72 passed. Includes the full workflow, guided demo, keyboard, dependencies, impossible cases, imports, persistence, axe-core on 10 pages, overflow on 10 pages × 4 widths, stage-row overlap at 5 widths, tooltip position, sidebar branding |
 | Barrier classification benchmark | 20 / 20 |
 | Critical failure detection | 8 / 8 |
 | Unknown-information handling | 32 / 32 |

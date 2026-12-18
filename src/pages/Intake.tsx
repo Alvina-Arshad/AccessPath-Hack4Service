@@ -130,7 +130,7 @@ export function Intake() {
                   <button type="button" className="mt-1 text-left text-xs text-ink-2 hover:text-brand" onClick={() => { setFocus(f.sentenceIndex); document.getElementById(`sent-${f.sentenceIndex}`)?.scrollIntoView({ block: 'nearest' }); }}>
                     Sentence {f.sentenceIndex + 1}: “{f.matched}” — rule: {f.rule}
                   </button>
-                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_auto]">
+                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-[7.5rem_minmax(0,1fr)_minmax(0,1fr)]">
                     <label className="text-xs text-ink-2">Status
                       <select className="ap-control ap-control-sm mt-0.5" value={f.status} disabled={f.kind === 'accommodation'} onChange={(e) => update((r) => { r.findings[i].status = e.target.value as FindingStatus; })}>
                         <option value="confirmed">Confirmed</option><option value="unavailable">Unavailable</option><option value="unknown">Unknown</option>
