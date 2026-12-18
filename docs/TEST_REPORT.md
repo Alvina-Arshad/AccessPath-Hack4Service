@@ -31,6 +31,7 @@
   - High contrast + 150% text + reduced motion with no overflow.
 - **showcase.spec.ts:** captures screenshots 11–16.
 - **final-screens.spec.ts:** captures the final Devpost screenshots (1440 × 960).
+- **final-screens.spec.ts:** captures the final Devpost screenshots (1440 × 960).
 
 ## Bugs found and fixed in this round
 - **Skip link:** `href="#main"` was interpreted by the hash router as a route, so it opened "Page not found". It now moves focus to main.
