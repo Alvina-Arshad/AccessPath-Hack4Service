@@ -5,6 +5,7 @@ import { DEFAULT_PROFILE, REQUIREMENTS, SYNTHETIC_PROFILES } from '../requiremen
 import { DEMO_SCENARIOS } from '../scenarios';
 import { extractFromText } from '../textIntelligence';
 import type { Accommodation, Journey, LexCost, RequirementId, StageKind, UserProfile } from '../types';
+import { INDEPENDENT_EXTRACTION_CASES } from './independentCases';
 import { CLASSIFICATION_CASES, EXTRACTION_CASES, HELDOUT_EXTRACTION_CASES, miniAcc, miniJourney, miniProfile, miniStage } from './cases';
 import type { ExtractionCase } from './cases';
 
@@ -29,6 +30,8 @@ export interface BenchmarkReport {
   unknownHandling: { passed: number; total: number; detail: string };
   extraction: ExtractionScore;
   extractionHeldOut: ExtractionScore;
+  /** Written before the v2 rules by the same developer; not blind. */
+  extractionIndependent: ExtractionScore;
   optimizer: {
     scenarioPairs: number;
     randomScenarios: number;
@@ -221,6 +224,7 @@ export function runBenchmark(options: { randomScenarios?: number } = {}): Benchm
   // 3. Text extraction: precision / recall over (requirement, status) pairs.
   const extraction = scoreExtraction(EXTRACTION_CASES);
   const extractionHeldOut = scoreExtraction(HELDOUT_EXTRACTION_CASES);
+  const extractionIndependent = scoreExtraction(INDEPENDENT_EXTRACTION_CASES);
 
   // 4. Optimizer correctness against brute force.
   const failures: string[] = [];
@@ -271,6 +275,7 @@ export function runBenchmark(options: { randomScenarios?: number } = {}): Benchm
     unknownHandling: { passed: unknownPassed, total: unknownTotal, detail: 'Each demo journey with all stage information removed, for every preset and synthetic profile.' },
     extraction,
     extractionHeldOut,
+    extractionIndependent,
     optimizer: {
       scenarioPairs: DEMO_SCENARIOS.length * (SYNTHETIC_PROFILES.length + 1),
       randomScenarios: randomCount,

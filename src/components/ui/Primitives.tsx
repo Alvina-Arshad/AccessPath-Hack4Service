@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -145,6 +145,18 @@ export function Card({
 export function InfoTip({ label, children }: { label: string; children: ReactNode }) {
   const id = useId();
   const [open, setOpen] = useState(false);
+  const [shift, setShift] = useState(0);
+  const tipRef = useRef<HTMLSpanElement>(null);
+  // Keep the tooltip inside the viewport: measure after opening and nudge it horizontally.
+  useLayoutEffect(() => {
+    if (!open || !tipRef.current) { setShift(0); return; }
+    const r = tipRef.current.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const base = r.left - shift;
+    const right = base + r.width;
+    setShift(right > vw - 8 ? vw - 8 - right : base < 8 ? 8 - base : 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
   return (
     <span className="relative inline-flex" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
       <button
@@ -162,9 +174,11 @@ export function InfoTip({ label, children }: { label: string; children: ReactNod
       </button>
       <span
         id={id}
+        ref={tipRef}
         role="tooltip"
+        style={{ transform: `translateX(calc(-50% + ${shift}px))` }}
         className={cx(
-          'absolute left-1/2 top-full z-50 mt-1.5 w-64 -translate-x-1/2 rounded-md border border-line bg-surface p-2.5 text-xs leading-5 font-normal text-ink-2 shadow-pop',
+          'absolute left-1/2 top-full z-50 mt-1.5 w-64 max-w-[calc(100vw-16px)] rounded-md border border-line bg-surface p-2.5 text-xs leading-5 font-normal text-ink-2 shadow-pop',
           open ? 'block' : 'hidden',
         )}
       >
@@ -196,7 +210,7 @@ export function Kpi({
     <div className="min-w-0 rounded-lg border border-line bg-surface px-4 py-3 shadow-card">
       <div className="flex items-center gap-1.5 text-xs font-medium text-ink-2">
         {Icon && <Icon aria-hidden="true" className="size-3.5 text-muted" />}
-        <span className="truncate">{label}</span>
+        <span className="min-w-0 leading-4">{label}</span>
         {info && <InfoTip label={label}>{info}</InfoTip>}
       </div>
       <div className={cx('mt-1 text-kpi font-semibold tracking-tight tabular-nums', valueTone)}>{value}</div>

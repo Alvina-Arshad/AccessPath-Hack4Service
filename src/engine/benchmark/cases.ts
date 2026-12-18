@@ -260,7 +260,7 @@ export interface ExtractionCase {
   id: string;
   text: string;
   /** alternative = an accommodation finding (something that can be used or requested). */
-  expected: { req: RequirementId; status: 'confirmed' | 'unavailable' | 'alternative' }[];
+  expected: { req: RequirementId; status: 'confirmed' | 'unavailable' | 'alternative' | 'unknown' }[];
 }
 
 export const EXTRACTION_CASES: ExtractionCase[] = [

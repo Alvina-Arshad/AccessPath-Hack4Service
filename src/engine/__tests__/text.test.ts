@@ -73,3 +73,24 @@ describe('real-world text intelligence', () => {
     }
   });
 });
+
+describe('v2 extraction behaviour', () => {
+  it('treats hedged availability as unknown, never confirmed', () => {
+    const r = extractFromText('A quiet room may be available, subject to availability.');
+    const f = r.findings.find((x) => x.requirementId === 'quiet_environment');
+    expect(f?.status).toBe('unknown');
+  });
+  it('detects negation after the phrase', () => {
+    const r = extractFromText('Accessible parking close to the entrance is not available.');
+    expect(r.findings.find((x) => x.requirementId === 'reduced_walking')?.status).toBe('unavailable');
+  });
+  it('extracts several requirements from one sentence', () => {
+    const r = extractFromText('There is no lift, names are called out over the speakers, and papers are only provided in printed form.');
+    const ids = r.findings.map((f) => `${f.requirementId}:${f.status}`);
+    expect(ids).toEqual(expect.arrayContaining(['step_free_access:unavailable', 'written_announcements:unavailable', 'screen_reader_documents:unavailable']));
+  });
+  it('never infers accessibility from silence', () => {
+    const r = extractFromText('Your interview is with the hiring panel. Please bring photo ID.');
+    expect(r.findings.filter((f) => f.status === 'confirmed' && f.requirementId === 'step_free_access')).toHaveLength(0);
+  });
+});

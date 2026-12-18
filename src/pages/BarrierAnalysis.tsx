@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, FileText } from 'lucide-react';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { CATEGORY_LABELS, CATEGORY_ORDER, REQUIREMENT_MAP } from '../engine/requirements';
 import { SEVERITY_LABELS } from '../engine/explanationEngine';
 import type { Barrier } from '../engine/types';
@@ -16,12 +16,13 @@ function ChartWithTable({ title, data, color, summary }: { title: string; data: 
     <figure>
       <div aria-hidden="true" className="h-48">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} layout="vertical" margin={{ left: 8, right: 16, top: 4, bottom: 4 }} accessibilityLayer={false}>
+          <BarChart data={data} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }} accessibilityLayer={false}>
             <CartesianGrid horizontal={false} stroke="var(--ap-border)" />
             <XAxis type="number" allowDecimals={false} tick={{ fill: 'var(--ap-text-2)', fontSize: 12 }} />
             <YAxis type="category" dataKey="name" width={150} tick={{ fill: 'var(--ap-text-2)', fontSize: 12 }} />
-            <Tooltip cursor={{ fill: 'var(--ap-surface-2)' }} contentStyle={{ background: 'var(--ap-surface)', border: '1px solid var(--ap-border)', fontSize: 12 }} />
-            <Bar dataKey="value" name="Barriers" fill={color} radius={[0, 3, 3, 0]} barSize={14} />
+            <Bar dataKey="value" name="Barriers" fill={color} radius={[0, 3, 3, 0]} barSize={14} isAnimationActive={false}>
+              <LabelList dataKey="value" position="right" fill="var(--ap-text)" fontSize={12} />
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       </div>

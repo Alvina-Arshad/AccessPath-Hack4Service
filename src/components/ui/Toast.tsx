@@ -72,7 +72,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             >
               <Icon className={cx('mt-0.5 size-4 shrink-0', t.tone === 'error' ? 'text-crit' : t.tone === 'info' ? 'text-info' : 'text-ok')} />
               <p className="min-w-0 flex-1">{t.message}</p>
-              <button type="button" tabIndex={-1} className="text-muted hover:text-ink" onClick={() => dismiss(t.id)}>
+              <button type="button" aria-label="Dismiss notification" className="text-muted hover:text-ink" onClick={() => dismiss(t.id)}>
                 <X className="size-4" />
                 <span className="sr-only">Dismiss</span>
               </button>

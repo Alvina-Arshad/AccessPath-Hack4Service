@@ -30,6 +30,7 @@ describe('benchmark dataset', () => {
     // Measured, not asserted to a target: the held-out score is reported as-is.
     expect(report.extraction.cases).toBeGreaterThan(0);
     expect(report.extractionHeldOut.cases).toBeGreaterThan(0);
+    expect(report.extractionIndependent.cases).toBe(30);
     expect(report.extractionHeldOut.precision).toBeGreaterThanOrEqual(0);
   });
 });

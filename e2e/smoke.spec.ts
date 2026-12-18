@@ -15,6 +15,7 @@ for (const [route, shot] of ROUTES) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/#${route}`);
     await expect(page.locator('main h1')).toBeVisible();
+    for (const b of await page.getByRole('button', { name: 'Dismiss notification' }).all()) await b.click().catch(() => {});
     await page.screenshot({ path: `docs/screenshots/${shot}.png` });
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     const v = axe.violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes[0]?.target.join(' ')}`);
@@ -34,7 +35,7 @@ test('intake flow builds a journey and shows barriers', async ({ page }) => {
 });
 
 for (const width of [320, 390, 768, 1440]) {
-  for (const route of ['/', '/barriers', '/simulator', '/passport', '/organization', '/intake', '/planner', '/profile']) {
+  for (const route of ['/', '/barriers', '/simulator', '/passport', '/organization', '/intake', '/planner', '/profile', '/settings', '/help']) {
     test(`no horizontal overflow at ${width}px on ${route}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(`/#${route}`);

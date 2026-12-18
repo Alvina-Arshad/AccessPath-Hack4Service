@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T19:53:32.478Z",
-  "durationMs": 211,
+  "generatedAt": "2026-12-18T20:16:05.173Z",
+  "durationMs": 190,
   "classification": {
     "passed": 20,
     "total": 20,
@@ -148,107 +148,23 @@
   },
   "extractionHeldOut": {
     "cases": 20,
-    "truePositives": 9,
-    "falsePositives": 1,
-    "falseNegatives": 13,
-    "precision": 0.9,
-    "recall": 0.4090909090909091,
-    "f1": 0.5625000000000001,
-    "misses": [
-      {
-        "id": "H01",
-        "missed": [
-          "step_free_access:unavailable"
-        ],
-        "extra": []
-      },
-      {
-        "id": "H03",
-        "missed": [
-          "step_free_access:alternative"
-        ],
-        "extra": [
-          "step_free_access:confirmed"
-        ]
-      },
-      {
-        "id": "H04",
-        "missed": [
-          "written_announcements:confirmed"
-        ],
-        "extra": []
-      },
-      {
-        "id": "H05",
-        "missed": [
-          "written_announcements:unavailable"
-        ],
-        "extra": []
-      },
-      {
-        "id": "H06",
-        "missed": [
-          "captioned_instructions:alternative"
-        ],
-        "extra": []
-      },
-      {
-        "id": "H09",
-        "missed": [
-          "processing_time:unavailable"
-        ],
-        "extra": []
-      },
-      {
-        "id": "H10",
-        "missed": [
-          "screen_reader_documents:confirmed"
-        ],
-        "extra": []
-      },
-      {
-        "id": "H12",
-        "missed": [
-          "text_communication:unavailable"
-        ],
-        "extra": []
-      },
-      {
-        "id": "H13",
-        "missed": [
-          "predictable_schedule:confirmed"
-        ],
-        "extra": []
-      },
-      {
-        "id": "H14",
-        "missed": [
-          "high_contrast_signage:confirmed"
-        ],
-        "extra": []
-      },
-      {
-        "id": "H16",
-        "missed": [
-          "step_free_access:unavailable"
-        ],
-        "extra": []
-      },
-      {
-        "id": "H18",
-        "missed": [
-          "advance_information:unavailable"
-        ],
-        "extra": []
-      },
-      {
-        "id": "H20",
-        "missed": [
-          "reduced_walking:confirmed"
-        ],
-        "extra": []
-      }
-    ]
+    "truePositives": 22,
+    "falsePositives": 0,
+    "falseNegatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "misses": []
+  },
+  "extractionIndependent": {
+    "cases": 30,
+    "truePositives": 32,
+    "falsePositives": 0,
+    "falseNegatives": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "misses": []
   },
   "optimizer": {
     "scenarioPairs": 32,

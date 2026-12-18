@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { ArrowRight, CircleCheck, FileSearch, FlaskConical, Gauge, IdCard, Layers, ListChecks, Plus, RotateCcw, ScanSearch, UserRoundCog } from 'lucide-react';
+import { ArrowRight, CircleCheck, FileSearch, FlaskConical, Gauge, IdCard, Layers, ListChecks, PlayCircle, Plus, RotateCcw, ScanSearch, UserRoundCog } from 'lucide-react';
 import { REQUIREMENT_MAP } from '../engine/requirements';
 import { formatMinutes, formatPercent, plural, profileSummary } from '../engine/explanationEngine';
 import type { Barrier } from '../engine/types';
+import { useTour } from '../components/DemoTour';
 import { useAppState, useDerived, useDispatch, useWording } from '../state/AppContext';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { Badge, Card, Kpi, Notice, PageHeader, ScoreBar, StatusBadge } from '../components/ui/Primitives';
@@ -38,6 +39,7 @@ const STEPS = [
 export function Overview() {
   const { analysis, optimization, journey } = useDerived();
   const { profile } = useAppState();
+  const tour = useTour();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { notify } = useToast();
@@ -57,8 +59,9 @@ export function Overview() {
         subtitle={w('Understand barriers. Explore alternatives. Participate with confidence.', 'See what may stop you. Find other ways. Take part.')}
         actions={
           <>
+            <Button icon={PlayCircle} variant="primary" onClick={tour.start} disabled={tour.active}>Try Interactive Demo</Button>
             <Button icon={RotateCcw} onClick={() => { dispatch({ type: 'LOAD_DEMO' }); notify('Fictional university examination demo loaded.'); }}>Load Demo</Button>
-            <Button variant="primary" icon={Plus} onClick={() => navigate('/planner')}>New Journey</Button>
+            <Button icon={Plus} onClick={() => navigate('/planner')}>New Journey</Button>
           </>
         }
       />
@@ -89,13 +92,14 @@ export function Overview() {
       </div>
 
       <div className="mb-4 grid gap-4 xl:grid-cols-12">
-        <Card title="Compatibility by stage" className="xl:col-span-7" description="Known information only; hatched bars have no known evidence.">
-          <ul className="space-y-2.5">
+        <Card title="Compatibility by stage" className="self-start xl:col-span-7" description="Known information only; hatched bars have no known evidence.">
+          <ul className="divide-y divide-line" data-testid="stage-bars">
             {analysis.stages.map((s) => (
-              <li key={s.stageId} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 sm:grid-cols-[200px_minmax(0,1fr)_120px]">
-                <span className="truncate text-sm text-ink" title={s.stageName}>{s.stageIndex + 1}. {s.stageName}</span>
-                <span className="order-3 col-span-2 sm:order-none sm:col-span-1"><ScoreBar value={s.compatibility} /></span>
-                <span className="flex items-center justify-end gap-2"><span className="w-10 text-right text-sm font-semibold tabular-nums">{formatPercent(s.compatibility)}</span><StatusBadge status={s.status} /></span>
+              <li key={s.stageId} className="stage-row grid grid-cols-[minmax(0,1fr)_3.5rem] items-center gap-x-3 gap-y-1.5 py-2 first:pt-0 last:pb-0 md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_3.5rem_8.5rem]">
+                <span className="stage-label text-sm leading-5 break-words text-ink">{s.stageIndex + 1}. {s.stageName}</span>
+                <span className="stage-pct text-right text-sm font-semibold tabular-nums md:order-3">{formatPercent(s.compatibility)}</span>
+                <span className="stage-bar col-span-2 md:order-2 md:col-span-1"><ScoreBar value={s.compatibility} /></span>
+                <span className="stage-status col-span-2 flex md:order-4 md:col-span-1 md:justify-end"><StatusBadge status={s.status} className="justify-center md:w-full" /></span>
               </li>
             ))}
           </ul>

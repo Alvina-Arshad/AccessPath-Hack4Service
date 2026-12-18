@@ -26,6 +26,7 @@ import { Badge, Notice } from '../ui/Primitives';
 import { Dialog } from '../ui/Dialog';
 import { Segmented, Switch } from '../ui/Forms';
 import { useToast } from '../ui/Toast';
+import { useTour } from '../DemoTour';
 
 export interface NavItem {
   to: string;
@@ -58,7 +59,7 @@ const ALL = NAV.flatMap((n) => n.items);
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/" className="flex items-center gap-2.5 rounded-md" aria-label="AccessPath home">
+    <Link to="/" className="flex min-w-0 items-center gap-2.5 rounded-md" aria-label="AccessPath home">
       <svg viewBox="0 0 32 32" className="size-8 shrink-0" aria-hidden="true">
         <rect width="32" height="32" rx="7" fill="var(--ap-brand)" />
         <path d="M8 23c4-1 5-6 8-9s6-4 8-4" fill="none" stroke="var(--ap-on-brand)" strokeWidth="2.6" strokeLinecap="round" />
@@ -66,9 +67,9 @@ export function Logo({ compact = false }: { compact?: boolean }) {
         <circle cx="24" cy="10" r="2.6" fill="var(--ap-on-brand)" />
       </svg>
       {!compact && (
-        <span className="min-w-0 leading-tight">
+        <span className="brand-text min-w-0 flex-1 leading-tight">
           <span className="block text-base font-semibold text-ink">AccessPath</span>
-          <span className="block truncate text-xs text-muted">Accessibility Journey Intelligence</span>
+          <span className="block text-[11px] leading-4 break-words text-muted">Accessibility Journey Intelligence</span>
         </span>
       )}
     </Link>
@@ -155,6 +156,7 @@ export function AppShell() {
   const state = useAppState();
   const dispatch = useDispatch();
   const { journey } = useDerived();
+  const tour = useTour();
   const { notify } = useToast();
   const location = useLocation();
   const [drawer, setDrawer] = useState(false);
@@ -203,7 +205,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen">
-      <a href="#main" className="sr-only-focusable fixed left-3 top-3 z-[100] rounded-md bg-brand px-3 py-2 text-sm font-medium text-on-brand">
+      <a href="#main" onClick={(e) => { e.preventDefault(); mainRef.current?.focus(); mainRef.current?.scrollIntoView(); }} className="sr-only-focusable fixed left-3 top-3 z-[100] rounded-md bg-brand px-3 py-2 text-sm font-medium text-on-brand">
         Skip to content
       </a>
       <aside className={cx('print-hide fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-surface lg:flex', collapsed ? 'w-16' : 'w-[228px]')}>
@@ -266,7 +268,7 @@ export function AppShell() {
           </div>
           <div className="flex items-center gap-2 border-t border-line px-3 py-2 sm:hidden">{selector}</div>
         </header>
-        <main id="main" ref={mainRef} tabIndex={-1} className="print-main mx-auto w-full max-w-[1480px] flex-1 px-4 py-5 outline-none sm:px-6">
+        <main id="main" ref={mainRef} tabIndex={-1} className={cx("print-main mx-auto w-full max-w-[1480px] flex-1 px-4 py-5 outline-none sm:px-6", tour.active && "pb-64")}>
           {state.storageNotice && (
             <Notice tone="warn" role="status" className="mb-4" action={<button type="button" className="text-xs font-medium underline" onClick={() => dispatch({ type: 'SET_STORAGE_NOTICE', message: null })}>Dismiss</button>}>
               {state.storageNotice}

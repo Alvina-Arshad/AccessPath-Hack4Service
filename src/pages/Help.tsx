@@ -6,6 +6,7 @@ import { WEIGHTS } from '../engine/requirements';
 import { STATUS_DESCRIPTIONS, STATUS_LABELS } from '../engine/explanationEngine';
 import { Button } from '../components/ui/Button';
 import { Card, Notice, PageHeader } from '../components/ui/Primitives';
+import { TableWrap } from '../components/ui/Table';
 
 const pct = (n: number) => `${(n * 100).toFixed(0)}%`;
 
@@ -33,21 +34,28 @@ export function Help() {
           </ul>
         </Card>
         <Card title="Text analysis">
-          <p className="text-sm text-ink-2">Pasted instructions are analyzed locally with about 45 transparent pattern rules (with negation handling). Each finding links to its source sentence and can be corrected. Anything not mentioned stays unknown and becomes a question for the provider. This is pattern matching, not artificial intelligence, and it will miss phrasings it has no rule for.</p>
+          <p className="text-sm text-ink-2">Pasted instructions are analyzed locally with about 45 transparent pattern rules plus synonym extensions, negation before and after a phrase, and hedged-availability detection ("may be available" stays unknown). Each finding links to its source sentence and can be corrected. Anything not mentioned stays unknown and becomes a question for the provider. This is pattern matching, not artificial intelligence, and it will miss phrasings it has no rule for.</p>
         </Card>
-        <Card title="Measured evaluation" actions={<Button size="sm" icon={FlaskConical} onClick={() => setReport(runBenchmark({ randomScenarios: 150 }))}>Run evaluation</Button>}>
-          {!report ? <p className="text-sm text-ink-2">Runs the synthetic benchmark in your browser: classification cases, critical-failure cases, unknown handling, extraction (development and held-out sets) and optimizer correctness against brute force.</p> : (
-            <ul className="space-y-1 text-sm">
-              <li>Barrier classification: {report.classification.passed}/{report.classification.total}</li>
-              <li>Critical failure detection: {report.criticalFailure.passed}/{report.criticalFailure.total}</li>
-              <li>Unknown handling: {report.unknownHandling.passed}/{report.unknownHandling.total}</li>
-              <li>Extraction, development set ({report.extraction.cases} texts): precision {pct(report.extraction.precision)}, recall {pct(report.extraction.recall)}</li>
-              <li>Extraction, held-out set ({report.extractionHeldOut.cases} texts, written after rules were frozen): precision {pct(report.extractionHeldOut.precision)}, recall {pct(report.extractionHeldOut.recall)}, F1 {report.extractionHeldOut.f1.toFixed(2)}</li>
-              <li>Pathway optimizer optimal vs brute force: {report.optimizer.dpOptimal}/{report.optimizer.dpTotal}</li>
-              <li>Minimum-set optimizer optimal vs brute force: {report.optimizer.minimumOptimal}/{report.optimizer.minimumTotal}</li>
-              <li className="text-xs text-ink-2">Ran in {report.durationMs.toFixed(0)} ms. Synthetic data only; this is not a user study.</li>
-            </ul>
-          )}
+        <Card title="Measured evaluation" className="lg:col-span-2" actions={<Button size="sm" variant="primary" icon={FlaskConical} onClick={() => setReport(runBenchmark({ randomScenarios: 150 }))}>Run evaluation in browser</Button>}>
+          <Notice tone="info" className="mb-3">All benchmarks use synthetic, author-written cases. They check that the engine behaves as specified. They are <strong>not</strong> real-world validation and not a user study.</Notice>
+          <TableWrap label="Benchmark results">
+            <table className="ap-table">
+              <thead><tr><th scope="col">Benchmark</th><th scope="col">What it measures</th><th scope="col" className="text-right">Result</th></tr></thead>
+              <tbody>
+                {[
+                  ['Barrier classification', 'Correct status and barrier type for small hand-built journeys', report ? `${report.classification.passed}/${report.classification.total}` : '—'],
+                  ['Critical failure detection', 'Essential blockers at or upstream of required stages are flagged', report ? `${report.criticalFailure.passed}/${report.criticalFailure.total}` : '—'],
+                  ['Unknown handling', 'Unknown evidence never counts as satisfied', report ? `${report.unknownHandling.passed}/${report.unknownHandling.total}` : '—'],
+                  ['Pathway optimizer', 'DP result equals brute force (demo + seeded random scenarios)', report ? `${report.optimizer.dpOptimal}/${report.optimizer.dpTotal} optimal` : '—'],
+                  ['Minimum-set optimizer', 'Exhaustive search result equals brute force', report ? `${report.optimizer.minimumOptimal}/${report.optimizer.minimumTotal} optimal` : '—'],
+                  ['Extraction: development set', `${report?.extraction.cases ?? 30} texts used to write the rules`, report ? `P ${pct(report.extraction.precision)} · R ${pct(report.extraction.recall)}` : '—'],
+                  ['Extraction: original held-out set', 'v1 baseline P 90% · R 41% · F1 0.56. Used for v2 development afterwards, so no longer held out', report ? `v2: P ${pct(report.extractionHeldOut.precision)} · R ${pct(report.extractionHeldOut.recall)}` : '—'],
+                  ['Extraction: independent set', '30 texts written before v2 rules (v1 on it: P 92% · R 69% · F1 0.79). Same author, not blind', report ? `v2: P ${pct(report.extractionIndependent.precision)} · R ${pct(report.extractionIndependent.recall)} · F1 ${report.extractionIndependent.f1.toFixed(2)}` : '—'],
+                ].map(([a, b, c]) => <tr key={a}><th scope="row" className="!bg-transparent !font-medium !text-ink">{a}</th><td className="text-ink-2">{b}</td><td className="text-right tabular-nums whitespace-nowrap">{c}</td></tr>)}
+              </tbody>
+            </table>
+          </TableWrap>
+          <p className="mt-2 text-xs text-ink-2">{report ? `Ran in ${report.durationMs.toFixed(0)} ms in this browser.` : 'Press "Run evaluation in browser" to compute the results live.'} Last recorded repository run: 57 unit tests and 71 browser tests passed (see docs/TEST_REPORT.md). Perfect scores on author-written sets mostly show the rules cover the phrasings the author anticipated; real appointment letters will contain wording they miss.</p>
         </Card>
         <Card title="Accessibility of this app">
           <ul className="list-disc space-y-1 pl-5 text-sm text-ink-2">

@@ -110,7 +110,8 @@ export type Action =
   | { type: 'LOAD_DEMO' }
   | { type: 'RESET_DEMO' }
   | { type: 'CLEAR_ALL' }
-  | { type: 'SET_STORAGE_NOTICE'; message: string | null };
+  | { type: 'SET_STORAGE_NOTICE'; message: string | null }
+  | { type: 'RESTORE_STATE'; state: AppState };
 
 export function findJourney(state: Pick<AppState, 'savedJourneys'>, id: string): Journey | undefined {
   return state.savedJourneys.find((j) => j.id === id) ?? DEMO_SCENARIOS.find((j) => j.id === id);
@@ -175,5 +176,8 @@ export function reducer(state: AppState, action: Action): AppState {
       return initialState();
     case 'SET_STORAGE_NOTICE':
       return { ...state, storageNotice: action.message };
+    case 'RESTORE_STATE':
+      // Restores a snapshot taken before the guided demo; display preferences stay as they are now.
+      return { ...action.state, display: state.display };
   }
 }

@@ -3,6 +3,7 @@ import { RouterProvider, createHashRouter } from 'react-router';
 import { AppProvider } from './state/AppContext';
 import { ToastProvider } from './components/ui/Toast';
 import { AppShell } from './components/layout/AppShell';
+import { DemoTourProvider } from './components/DemoTour';
 import { Overview } from './pages/Overview';
 import { Intake } from './pages/Intake';
 import { Profile } from './pages/Profile';
@@ -23,7 +24,7 @@ function NotFound() {
 const router = createHashRouter([
   {
     path: '/',
-    element: <AppShell />,
+    element: <DemoTourProvider><AppShell /></DemoTourProvider>,
     children: [
       { index: true, element: <Overview /> },
       { path: 'intake', element: <Intake /> },

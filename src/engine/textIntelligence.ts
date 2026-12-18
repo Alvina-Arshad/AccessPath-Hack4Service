@@ -208,9 +208,9 @@ interface Rule {
   accommodation?: string;
 }
 
-const NEG = /\b(no|not|without|never|unavailable|cannot|can't|isn't|aren't|won't|unable|lacks?|none)\b/i;
-const REQUEST_CUE = /\b(on request|upon request|by request|if (you|they) (need|require|would like)|can be (arranged|requested|provided|booked)|may (request|ask)|please (let us know|contact|tell|inform)|available (on|upon) request|by arrangement|request (it|this|them)|ask (for|us)|apply for|should contact|must (request|apply))\b/i;
-const ALTERNATIVE_CUE = /\b(side|rear|back|alternative|separate|another|second|east|west|north|south) (entrance|door|room|route|area|space)|\binstead\b|\balternatively\b/i;
+const NEG = /\b(no|not|without|never|unavailable|cannot|can't|isn't|aren't|won't|unable|lacks?|none|neither|nor)\b/i;
+const REQUEST_CUE = /\b(if requested|if you tell us|let us know (in advance|beforehand|before)|should contact|are entitled to|can be (booked|organi[sz]ed)|on request|upon request|by request|if (you|they) (need|require|would like)|can be (arranged|requested|provided|booked)|may (request|ask)|please (let us know|contact|tell|inform)|available (on|upon) request|by arrangement|request (it|this|them)|ask (for|us)|apply for|should contact|must (request|apply))\b/i;
+const ALTERNATIVE_CUE = /\b(side|rear|back|alternative|separate|another|second|east|west|north|south|car park|courtyard) (entrance|door|room|route|area|space)|\b(use|via|through) the [\w\s-]{0,30}entrance\b|\bentrance (on|off|at) [A-Z]\w+ (street|road|lane|avenue|way)\b|\binstead\b|\balternatively\b/i;
 
 const RULES: Rule[] = [
   // Step-free access
@@ -278,6 +278,57 @@ const RULES: Rule[] = [
   { id: 'flicker', req: 'predictable_lighting', status: 'unavailable', describe: 'Changing or flickering light', re: /\b(flicker\w*|lighting (changes|effects)|(stage|dynamic) lighting|lights? (will be )?dimmed)\b/i },
   { id: 'steady-light', req: 'predictable_lighting', status: 'confirmed', describe: 'Steady lighting', re: /\b(steady lighting|natural (day)?light|daylight|even lighting|no flashing)\b/i },
 ];
+
+// ---------------------------------------------------------------------------
+// v2 rule extensions (synonyms and alternative phrasing). Developed against the
+// development set and the original held-out set only; the independent set in
+// benchmark/independentCases.ts was written before these and is not used for tuning.
+// ---------------------------------------------------------------------------
+
+const V2_EXTENSIONS: Record<string, RegExp> = {
+  'stairs-only': /\b(flights? of (stairs|steps)|steps between|(climb\w*|walk(ing)? up|go(ing)? up) (\w+ ){0,2}(steps|stairs)|(\w+) steps (up|down) to|staircase only|stepped (access|entrance)|no (step[- ]free|level) (access|entrance)|lifts? (is |are )?(currently )?(broken|under (repair|maintenance)))\b/i,
+  'step-free-alt': /\b(use|via|through|using) the [\w\s-]{0,30}(entrance|door)\b[^.]*\b(ramp|step[- ]free|level|lift|elevator)\b|\b(step[- ]free|level|ramp(ed)?)\b[^.]*\b(entrance|access|route) (on|at|off|via|through|from)\b/i,
+  'step-free': /\b(platform lift|stair ?lift|barrier[- ]free|no steps)\b/i,
+  'audio-only': /\b(shout\w*|call(s|ed)? (out )?(your |each )?(names?|numbers?)|call (you|candidates|patients|visitors|applicants|people|everyone) (in|into|forward|up|through)|(staff|someone|a member of staff|the (invigilator|receptionist)) will call|over the (speakers?|intercom)|by (loud)?speaker)\b/i,
+  'written-ann': /\b((appear|shown|displayed|show|display)\w* on (a |the )?([\w-]+ ){0,2}(screens?|monitors?|displays?|boards?)|(screens?|monitors?|displays?) (will )?(show|display)|visual (call|queue|ticket) (system|display)|electronic (board|display))\b/i,
+  'no-captions': /\b(not (be )?(subtitled|captioned)|no (subtitles|transcripts?|interpreters?)|audio only)\b/i,
+  'captions': /\b(sign language|interpreters?|BSL|ASL|DGS|speech[- ]to[- ]text|transcripts?)\b/i,
+  'quiet-room': /\b(low[- ](stimulus|sensory|arousal)|sensory[- ]friendly|calm(ing)?[- ]down (room|space)|chill[- ]out (room|space|area)|quiet (corner|place|hour)|retreat (room|space))\b/i,
+  'noisy': /\b(noise|crowded and loud|music (will be )?playing|background music)\b/i,
+  'crowded': /\b(packed|hundreds of|many (people|visitors|candidates)|full (hall|room)|large (audience|hall))\b/i,
+  'no-seating': /\b(no (place|where) to sit|nowhere to sit|seating is (not|un)available)\b/i,
+  'queue': /\b((have|need|required|expected) to stand|stand(ing)? for (up to |about |around )?\d+|remain standing)\b/i,
+  'high-desk': /\b((counter|desk|reception) (is|are) ([\w]+ )?(high|tall)|raised (counter|desk))\b/i,
+  'low-desk': /\b(wheelchair[- ]height (counter|desk)|counter at (seated|wheelchair) height)\b/i,
+  'restroom': /\b(accessible (loo|lavatory|lavatories)|wheelchair[- ]accessible (toilets?|restrooms?|WCs?))\b/i,
+  'long-walk': /\b(\d+[- ]minutes?(')? walk|(\d+ ?(m|metres?|meters?|km)|long way) (from|away)|far from|parking (on[- ]site |nearby )?(is )?(not (possible|available)|unavailable|limited)|no (on[- ]site |nearby )?parking)\b/i,
+  'short-walk': /\b(parking[^.]{0,40}\b(outside|next to|in front of|directly|right by|close to|near(by)?)\b|set[- ]down (point|area)|(directly|right) (outside|next to) the (main )?(entrance|building))\b/i,
+  'phone-only': /\bonly\b[^.]{0,30}\b(by|via|over the|on the) (tele)?phone\b|\b(by|via) (tele)?phone\b[^.]{0,10}\bonly\b|\b(tele)?phone only\b/i,
+  'text-contact': /\b(write to us|message us|WhatsApp|messaging|webchat|live chat)\b/i,
+  'unpredictable': /\b((start(ing)? time|timing|schedule|times?)s? (\w+ ){0,3}(may|might|can|could) (change|vary|shift|be delayed|run late)|running (late|behind)|delays? (are|is) (possible|likely|common)|depending on (how|the number))\b/i,
+  'fixed-time': /\b((starts?|begins?|opens?|start|begin) at \d{1,2}([:.]\d{2})?\s*(am|pm|sharp)?|\d{1,2}[:.]\d{2} sharp|scheduled (for|from|at) \d|at \d{1,2}[:.]\d{2})\b/i,
+  'verbal-only': /\b(instructions? (are|will be) (read out|spoken)|told (verbally|on the day))\b/i,
+  'strict-time': /\b((completed?|finish\w*|done) within \d+ (minutes|hours|mins)|\d+ (minutes|mins) (maximum|max|in total)|cannot be extended|no (extra|additional|extended) time)\b/i,
+  'extra-time': /\b(more time|time extension|extended deadline|entitled to (additional|extra) time)\b/i,
+  'no-advance': /\bnot (be )?(shared|provided|available|sent|given|released|published|disclosed)( to (you|candidates|applicants))? (in advance|beforehand|before (the|your)|ahead|until)\b|\bonly (be )?(revealed|given|shared|announced) (on the day|at the start)\b/i,
+  'unsigned': /\b((signs|signage) (is|are) (limited|poor|sparse|unclear|missing)|(few|limited|little|poor|minimal) (signs|signage|signposting)|easy to get lost|maze[- ]like)\b/i,
+  'signed': /\b(well[- ](signposted|signed|marked)|clear (signs|signage|directions)|(staff|volunteers|a guide) will (show|take|escort|accompany) you)\b/i,
+  'map': /\b(route (map|description|guide)|directions? (with|including) (photos|pictures)|photos? of the (entrance|route|building))\b/i,
+  'good-signs': /\b((yellow|white) (and|on) (black|dark|navy)|(black|dark) (and|on) (yellow|white)|contrasting colou?rs?|bold (signs?|lettering)|braille signs?)\b/i,
+  'poor-signs': /\b(signs? (are|is) (small|faded|hard to read)|small (lettering|text) on (the )?signs?)\b/i,
+  'paper-only': /\b((only|exclusively) (be )?(provided|available|given|issued)? ?(in|on) (print|paper|printed form)|printed form only|in printed form|no (digital|electronic) (copy|version|format))\b/i,
+  'digital-docs': /\b(accessible [\w]+ (documents?|files?|versions?|formats?)|tagged pdf|online version|digital (copies|versions?|formats?)|electronic (copies|versions?)|accessible online form)\b/i,
+  'large-print': /\b(large[- ]type|enlarged print|bigger print|giant print)\b/i,
+};
+for (const rule of RULES) {
+  const ext = V2_EXTENSIONS[rule.id];
+  if (ext) rule.re = new RegExp(`(?:${rule.re.source})|(?:${ext.source})`, 'i');
+}
+
+/** Hedged availability ("may be available", "subject to availability") makes a positive statement unknown, never confirmed. */
+const UNCERTAIN_CUE = /\b(may (be|not be) (available|possible|provided|offered)|might be (available|possible)|subject to (availability|demand)|where possible|if possible|cannot (be )?guarantee\w*|not guaranteed|we (will )?try to|depending on availability|limited availability|if (there is )?space (allows|permits)|availability (varies|is limited))\b/i;
+/** Negation that follows the matched phrase ("parking on site is not possible"). */
+const POST_NEG = /^[^.,;]{0,30}?\b((is|are|will be|was)\s+(not|no longer)\s+(possible|available|provided|offered|permitted|allowed|in use|working)|(is|are)n't (possible|available|provided|offered)|unavailable|out of (order|service))\b/i;
 
 // ---------------------------------------------------------------------------
 // Numbers
@@ -405,9 +456,17 @@ export function extractFromText(text: string, profile?: UserProfile): Extraction
       if (rule.negatable && status === 'confirmed') {
         const before = plain.slice(Math.max(0, (m.index ?? 0) - 40), m.index ?? 0);
         const window = before.split(/\s+/).slice(-5).join(' ');
+        const after = plain.slice((m.index ?? 0) + m[0].length);
+        const post = after.match(POST_NEG);
         if (NEG.test(window)) {
           status = 'unavailable';
           ruleText = `${rule.describe} — negated ("${window.trim()} ${m[0]}")`;
+        } else if (post) {
+          status = 'unavailable';
+          ruleText = `${rule.describe} — negated after the phrase ("${m[0]}${post[0]}")`;
+        } else if (UNCERTAIN_CUE.test(plain)) {
+          status = 'unknown';
+          ruleText = `${rule.describe} — availability is uncertain ("${plain.match(UNCERTAIN_CUE)?.[0]}")`;
         }
       }
       const isRequest = REQUEST_CUE.test(plain);

@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Copy, FileUp, Lock, Play, Route } from 'lucide-react';
 import { REQUIREMENT_MAP, REQUIREMENTS, STAGE_KIND_LABELS } from '../engine/requirements';
 import { SAMPLE_TEXTS, buildJourneyFromExtraction, extractFromText, refreshGaps } from '../engine/textIntelligence';
@@ -28,6 +28,19 @@ export function Intake() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [params] = useSearchParams();
+  // Guided demo: ?sample=<id> loads a fictional sample; &analyze=1 also runs the extraction.
+  useEffect(() => {
+    const s = SAMPLE_TEXTS.find((x) => x.id === params.get('sample'));
+    if (!s) return;
+    setText(s.text);
+    setSample(true);
+    if (params.get('analyze') === '1') {
+      const r = extractFromText(s.text, profile);
+      setResult(r);
+      setTitle(r.title);
+    } else setResult(null);
+  }, [params, profile]);
 
   const analyze = (t = text) => {
     if (t.trim().length < 20) return setError('Paste at least one full sentence of instructions (20+ characters).');

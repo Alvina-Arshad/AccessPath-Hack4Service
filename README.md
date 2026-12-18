@@ -2,6 +2,8 @@
 
 *Different abilities. Equal opportunities.*
 
+**▶ Live demo: https://alvina-arshad.github.io/AccessPath-Hack4Service/** (open it and press *Try Interactive Demo*)
+
 AccessPath checks whether someone can actually **complete** an experience, such as an exam, a job interview or a public appointment. A building that merely claims to be "accessible" is not enough. You select your accessibility preferences (no diagnosis needed), and AccessPath:
 
 - finds barriers stage by stage;
@@ -12,6 +14,20 @@ AccessPath checks whether someone can actually **complete** an experience, such 
 > All scenarios, institutions and synthetic profiles are **fictional demonstration data**. AccessPath does not inspect real places or verify live information.
 
 ![Overview](docs/screenshots/01-overview.png)
+
+| Minimum accommodation optimizer | Evidence extraction |
+|---|---|
+| ![](docs/screenshots/12-minimum-accommodation-result.png) | ![](docs/screenshots/11-document-extraction-evidence.png) |
+
+More screenshots: [docs/SHOWCASE.md](docs/SHOWCASE.md).
+
+## Signature feature: the minimum accommodation optimizer
+AccessPath asks *what is the smallest set of changes that lets this person complete the activity?* It searches every dependency-closed combination of the accommodations on offer (exhaustively up to 16 candidates). It never drops an essential requirement and never picks an unavailable option. Unknown availability makes a result conditional, not confirmed. The Simulator shows several things side by side:
+- essential conflicts before and after, and journey status before and after;
+- why each selected accommodation is needed, which ones are not required, and which are excluded and why;
+- alternative combinations;
+- a strategy comparison (fewest interventions, lowest modeled cost, least time, maximum inclusion);
+- search statistics.
 
 ## Main features
 - **Analyze Instructions:** paste or upload (TXT/PDF) an appointment letter. Local pattern rules extract stated conditions and link each one to its source sentence. They also flag missing information and generate questions for the provider. Missing information is never treated as accessible.
@@ -54,22 +70,26 @@ This is a transparent heuristic. It is not machine learning, and it is not clini
 - **Minimum accommodation set:** exhaustive search over dependency-closed subsets (greedy fallback above 16 candidates). Strategies: fewest interventions, lowest modeled cost, least time, maximum inclusion.
 - Unavailable accommodations are never chosen, and unknown ones are only ever conditional.
 
-## Measured results (actual runs)
+## Measured results (actual runs, 2026-12-18)
 | Check | Result |
 |---|---|
-| Unit tests (`npx vitest run`) | 53 / 53 passed |
+| Unit tests (`npx vitest run`) | 57 / 57 passed |
+| Browser tests (`npx playwright test`, Chrome) | 71 / 71 passed. Includes the full workflow, guided demo, keyboard, dependencies, impossible cases, imports, persistence, axe-core on 10 pages, overflow on 10 pages × 4 widths, stage-row overlap at 5 widths, tooltip position, sidebar branding |
 | Barrier classification benchmark | 20 / 20 |
 | Critical failure detection | 8 / 8 |
 | Unknown-information handling | 32 / 32 |
 | Pathway optimizer vs brute force (32 demo + 150 random scenarios) | 182 / 182 optimal |
 | Minimum-set optimizer vs brute force | 182 / 182 optimal |
-| Text extraction, development set (30 texts) | P 1.00 / R 1.00 (rules were tuned on this set) |
-| **Text extraction, held-out set (20 texts, written after rules were frozen)** | **P 0.90 / R 0.41 / F1 0.56** |
-| Playwright + axe-core (WCAG 2.2 A/AA tags), 10 pages at 1440×900 | 0 violations, 0 console errors |
-| Intake → barriers end-to-end flow | passed |
-| No horizontal overflow, 8 pages × 320/390/768/1440 px | 32 / 32 passed |
 
-Held-out recall is low: the rules miss phrasings they were not written for. Re-run the benchmark in the app (Help → Run evaluation) or with `npx vitest run`.
+**Text extraction** (precision / recall / F1):
+
+| Dataset | v1 rules (baseline) | v2 rules (current) |
+|---|---|---|
+| Development set, 30 texts (rules written on it) | 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 |
+| Original held-out set, 20 texts | **0.90 / 0.41 / 0.56** | 1.00 / 1.00 / 1.00 (*used for v2 development, so no longer held out*) |
+| Independent set, 30 texts, written before v2 | 0.92 / 0.69 / 0.79 | 1.00 / 1.00 / 1.00 |
+
+The independent set was written by me, the same developer, in the same session and before the v2 rules. It is not blind, so the perfect v2 score mostly shows that the rules cover the phrasings I anticipated. **There has been no evaluation on real, unseen appointment letters.** Expect real recall to be lower. All benchmarks use synthetic data and are not real-world validation.
 
 ## Run locally
 ```bash
@@ -88,11 +108,13 @@ GitHub Pages via `.github/workflows/deploy.yml`, which runs on push to `main`. T
 - Native dialogs with focus trap and restore; aria-live announcements.
 - Charts come with data tables, and status is never shown by colour alone.
 - WCAG 2.2 AA practices were followed. This is **not** a formal audit, and no compliance is claimed.
-- All data stays in localStorage. There is no tracking, account or server. Imported JSON is validated and never executed.
+- All processing happens locally in the browser and data stays in localStorage. There is no tracking, account or server. Imported JSON is validated and never executed.
+- There is no service worker, so the app needs a connection to load. It is not an offline app.
+- Manual screen-reader testing (VoiceOver/NVDA) has not been done.
 
 ## Limitations
 - The heuristic scores have not been validated with users.
-- The text rules are English-only and have low held-out recall.
+- The text rules are English-only pattern rules and have not been tested on real letters.
 - Scanned PDFs are not supported.
 - Costs and time estimates are modeled.
 

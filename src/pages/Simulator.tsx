@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Eye, RotateCcw, Save, Sparkles, Wand2 } from 'lucide-react';
-import { withDependencies, withoutDependents } from '../engine/accessibilityEngine';
+import { analyzeJourney, withDependencies, withoutDependents } from '../engine/accessibilityEngine';
 import { minimumAccommodations } from '../engine/minimumAccommodation';
-import { STRATEGY_DESCRIPTIONS, STRATEGY_LABELS, formatMinutes, formatPercent, impactNarrative, plural } from '../engine/explanationEngine';
+import { STRATEGY_DESCRIPTIONS, STRATEGY_LABELS, formatMinutes, formatPercent, impactNarrative, plural, providerQuestions } from '../engine/explanationEngine';
+import { REQUIREMENT_MAP } from '../engine/requirements';
 import type { OptimizationStrategy } from '../engine/types';
 import { relevantAccommodations } from '../engine/accessibilityEngine';
 import { useAppState, useDerived, useDispatch } from '../state/AppContext';
@@ -23,6 +24,7 @@ export function Simulator() {
   const [strategy, setStrategy] = useState<OptimizationStrategy>('min_interventions');
   const relevant = useMemo(() => relevantAccommodations(journey, profile), [journey, profile]);
   const minimum = useMemo(() => minimumAccommodations(journey, [profile], { strategy }), [journey, profile, strategy]);
+  const minAnalysis = useMemo(() => analyzeJourney(journey, profile, { apply: minimum.recommended.accommodationIds }), [journey, profile, minimum]);
   const narrative = impactNarrative(journey, analysis, simulated);
   const label = (id: string) => journey.accommodations.find((a) => a.id === id)?.label ?? id;
 
@@ -137,24 +139,70 @@ export function Simulator() {
                 <div>
                   <Segmented legend="Optimization strategy" value={strategy} onChange={setStrategy} options={(Object.keys(STRATEGY_LABELS) as OptimizationStrategy[]).map((k) => ({ value: k, label: STRATEGY_LABELS[k], description: STRATEGY_DESCRIPTIONS[k] }))} />
                   <p className="mt-2 text-sm text-ink-2">{STRATEGY_DESCRIPTIONS[strategy]}</p>
-                  <div className="mt-3 grid gap-4 lg:grid-cols-2">
+                  <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="min-summary">
+                    {[
+                      ['Essential conflicts', `${minimum.essentialConflictsBefore} → ${minimum.recommended.unmetEssential + minimum.recommended.unknownEssential}`],
+                      ['Journey status', <span key="s" className="flex flex-wrap items-center gap-1"><StatusBadge status={analysis.status} /> → <StatusBadge status={minAnalysis.status} /></span>],
+                      ['Evidence coverage', `${formatPercent(analysis.evidenceCoverage)} → ${formatPercent(minAnalysis.evidenceCoverage)}`],
+                      ['Modeled cost / time', `${minimum.recommended.costUnits} units · ${formatMinutes(minimum.recommended.addedMinutes)}`],
+                    ].map(([k, v]) => <div key={String(k)} className="rounded-md border border-line px-3 py-2"><p className="text-xs text-ink-2">{k}</p><div className="mt-0.5 text-sm font-semibold tabular-nums text-ink">{v}</div></div>)}
+                  </div>
+                  <div className="mt-4 grid gap-4 lg:grid-cols-2">
                     <div>
-                      <h3 className="text-sm font-semibold text-ink">Recommended combination</h3>
-                      <ul className="mt-1 space-y-1 text-sm">{minimum.recommended.accommodationIds.map((id) => <li key={id} className="flex items-center justify-between gap-2 rounded border border-line px-2 py-1"><span>{label(id)}</span><AvailabilityBadge availability={journey.accommodations.find((a) => a.id === id)!.availability} /></li>)}</ul>
-                      <p className="mt-2 text-xs text-ink-2">{minimum.recommended.interventions} interventions · modeled cost {minimum.recommended.costUnits} units (relative, not currency) · {formatMinutes(minimum.recommended.addedMinutes)} · {minimum.recommended.unmetEssential} unmet / {minimum.recommended.unknownEssential} unverified essential</p>
+                      <h3 className="text-sm font-semibold text-ink">Selected interventions ({minimum.recommended.interventions} of {relevant.length} relevant)</h3>
+                      <ul className="mt-1 space-y-1.5 text-sm">{minimum.recommended.accommodationIds.map((id) => {
+                        const acc = journey.accommodations.find((a) => a.id === id)!;
+                        const why = minimum.necessity.find((n) => n.accommodationId === id)?.reason;
+                        return (
+                          <li key={id} className="rounded-md border border-line px-2.5 py-1.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-medium text-ink">{acc.label}</span><AvailabilityBadge availability={acc.availability} /></div>
+                            {why && <p className="mt-0.5 text-xs text-ink-2">{why}</p>}
+                            <p className="mt-0.5 text-xs text-muted">{acc.costUnits} cost units (modeled) · {acc.timeCostMinutes >= 0 ? '+' : ''}{acc.timeCostMinutes} min{acc.dependsOn.length > 0 && ` · requires ${acc.dependsOn.map(label).join(', ')}`}</p>
+                          </li>
+                        );
+                      })}</ul>
                       <Button className="mt-2" size="sm" variant="primary" icon={Wand2} onClick={() => setEnabled(minimum.recommended.accommodationIds, 'Minimum combination applied to the simulation.')}>Apply this combination</Button>
-                      {minimum.alternatives.length > 0 && (
-                        <>
-                          <h3 className="mt-4 text-sm font-semibold text-ink">Alternative combinations</h3>
-                          <ul className="mt-1 space-y-1 text-xs text-ink-2">{minimum.alternatives.map((a, i) => <li key={i}><button type="button" className="text-left hover:text-brand hover:underline" onClick={() => setEnabled(a.accommodationIds, 'Alternative applied.')}>{a.interventions} items, {a.costUnits} units, {formatMinutes(a.addedMinutes)}: {a.accommodationIds.map(label).join(', ')}</button></li>)}</ul>
-                        </>
-                      )}
+                      {(() => {
+                        const notNeeded = relevant.filter((a) => !minimum.recommended.accommodationIds.includes(a.id) && !minimum.excluded.some((e) => e.accommodationId === a.id));
+                        return notNeeded.length > 0 && (<><h3 className="mt-4 text-sm font-semibold text-ink">Not required by this strategy</h3><p className="mt-1 text-xs text-ink-2">{notNeeded.map((a) => a.label).join(' · ')}</p></>);
+                      })()}
+                      {minimum.excluded.length > 0 && (<><h3 className="mt-4 text-sm font-semibold text-ink">Excluded</h3><ul className="mt-1 space-y-0.5 text-xs text-ink-2">{minimum.excluded.map((e) => <li key={e.accommodationId}><span className="font-medium text-ink">{label(e.accommodationId)}</span>: {e.reason}</li>)}</ul></>)}
                     </div>
                     <div>
                       <h3 className="text-sm font-semibold text-ink">Why this result</h3>
                       <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-ink-2">{minimum.explanation.map((e) => <li key={e}>{e}</li>)}</ul>
+                      {minimum.recommended.remaining.length > 0 ? (
+                        <Notice tone="crit" className="mt-3" title={`${plural(minimum.recommended.remaining.length, 'essential conflict')} cannot be resolved with the accommodations offered`}>
+                          <ul className="list-disc pl-4">{[...new Set(minimum.recommended.remaining.map((r) => REQUIREMENT_MAP[r.requirementId].label))].map((l) => <li key={l}>{l}</li>)}</ul>
+                          <p className="mt-1 font-medium text-ink">Ask the provider:</p>
+                          <ul className="list-disc pl-4">{providerQuestions(journey, minAnalysis, 3).map((q) => <li key={q}>{q}</li>)}</ul>
+                        </Notice>
+                      ) : (
+                        <Notice tone={minimum.recommended.conditional ? 'warn' : 'ok'} className="mt-3">{minimum.recommended.conditional ? 'This combination includes accommodations whose availability is unknown. Treat it as conditional and confirm each one with the provider.' : 'This combination resolves every essential conflict on paper. Confirm each accommodation with the provider before you attend.'}</Notice>
+                      )}
+                      {minimum.alternatives.length > 0 && (
+                        <>
+                          <h3 className="mt-4 text-sm font-semibold text-ink">Alternative feasible combinations</h3>
+                          <ul className="mt-1 space-y-1 text-xs text-ink-2">{minimum.alternatives.map((a, i) => <li key={i}><button type="button" className="text-left hover:text-brand hover:underline" onClick={() => setEnabled(a.accommodationIds, 'Alternative applied.')}>{a.interventions} items, {a.costUnits} units, {formatMinutes(a.addedMinutes)}, {a.unmetEssential + a.unknownEssential} essential left: {a.accommodationIds.map(label).join(', ')}</button></li>)}</ul>
+                        </>
+                      )}
                     </div>
                   </div>
+                  <details className="mt-4 rounded-md border border-line px-3 py-2 text-sm">
+                    <summary className="cursor-pointer font-medium text-brand">Optimization details</summary>
+                    <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-ink-2">
+                      <li>Method: {minimum.method === 'exhaustive' ? `exhaustive search over dependency-closed subsets of ${minimum.candidatesConsidered} candidates. ${minimum.combinationsEvaluated} combinations evaluated, so the result is optimal for the chosen strategy and model.` : `greedy fallback (${minimum.candidatesConsidered} candidates is above the exact-search limit). ${minimum.combinationsEvaluated} combinations evaluated. The result is not guaranteed optimal.`}</li>
+                      <li>Constraints: your essential requirements are never removed; unavailable accommodations are excluded; prerequisites are added automatically; unknown availability makes a result conditional.</li>
+                      <li>Ranking ({STRATEGY_LABELS[strategy]}): first fewest unresolved essential conflicts, then the strategy objective, then tie-breakers.</li>
+                    </ul>
+                    <div className="mt-2 overflow-x-auto">
+                      <table className="ap-table">
+                        <caption className="sr-only">Results for each optimization strategy</caption>
+                        <thead><tr><th scope="col">Strategy</th><th scope="col" className="text-right">Items</th><th scope="col" className="text-right">Cost units</th><th scope="col" className="text-right">Time</th><th scope="col" className="text-right">Essential left</th></tr></thead>
+                        <tbody>{(Object.keys(minimum.strategyComparison) as OptimizationStrategy[]).map((k) => { const c = minimum.strategyComparison[k]; return <tr key={k}><th scope="row" className="!bg-transparent !font-normal !text-ink">{STRATEGY_LABELS[k]}{k === strategy && ' (selected)'}</th><td className="text-right tabular-nums">{c.interventions}</td><td className="text-right tabular-nums">{c.costUnits}</td><td className="text-right tabular-nums">{formatMinutes(c.addedMinutes)}</td><td className="text-right tabular-nums">{c.unmetEssential + c.unknownEssential}</td></tr>; })}</tbody>
+                      </table>
+                    </div>
+                  </details>
                 </div>
               ),
             },
