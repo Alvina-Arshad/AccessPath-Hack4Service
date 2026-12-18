@@ -432,3 +432,8 @@ dialog[open] {
 @layer base {
   main .grid > * { min-width: 0; }
 }
+
+/* Keep absolutely positioned descendants (e.g. sr-only text) inside horizontal scroll containers so they cannot widen the page. */
+@layer base {
+  .overflow-x-auto { position: relative; }
+}

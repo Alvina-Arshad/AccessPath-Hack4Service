@@ -33,10 +33,14 @@ test('intake flow builds a journey and shows barriers', async ({ page }) => {
   await expect(page.locator('main h1')).toBeVisible();
 });
 
-test('mobile layout has no horizontal overflow', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto('/#/');
-  await expect(page.locator('main h1')).toBeVisible();
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(1);
-});
+for (const width of [320, 390, 768, 1440]) {
+  for (const route of ['/', '/barriers', '/simulator', '/passport', '/organization', '/intake', '/planner', '/profile']) {
+    test(`no horizontal overflow at ${width}px on ${route}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/#${route}`);
+      await expect(page.locator('main h1')).toBeVisible();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(1);
+    });
+  }
+}

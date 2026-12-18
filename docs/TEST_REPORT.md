@@ -5,12 +5,12 @@
 | `npx eslint .` | 0 errors, 12 warnings (react-refresh only-export-components) |
 | `npx vitest run` | 5 files, 53/53 tests passed |
 | `npx vite build` | success |
-| `npx playwright test` (Chrome, headless) | 11/12 passed |
+| `npx playwright test` (Chrome, headless) | 43/43 passed |
 
 ## Playwright details
 - 10 routes rendered at 1440×900 with no console errors and **0 axe violations** (wcag2a, 2aa, 21aa, 22aa tags).
 - The intake → barriers flow passed.
-- **Failed:** the 320 px overflow check on Overview. `scrollWidth` is 578 px, so the page is about 258 px too wide. Not fixed yet.
+- No horizontal overflow on 8 pages at 320, 390, 768 and 1440 px (32 checks). The earlier 320 px Overview overflow, caused by `sr-only` text escaping table scroll containers, is fixed.
 
 ## Benchmark
 Results are in `benchmark-results.json`; see the README table.

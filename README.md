@@ -67,7 +67,7 @@ This is a transparent heuristic. It is not machine learning, and it is not clini
 | **Text extraction, held-out set (20 texts, written after rules were frozen)** | **P 0.90 / R 0.41 / F1 0.56** |
 | Playwright + axe-core (WCAG 2.2 A/AA tags), 10 pages at 1440×900 | 0 violations, 0 console errors |
 | Intake → barriers end-to-end flow | passed |
-| 320 px mobile overflow check | **failing** (page is ~258 px too wide on Overview), see Limitations |
+| No horizontal overflow, 8 pages × 320/390/768/1440 px | 32 / 32 passed |
 
 Held-out recall is low: the rules miss phrasings they were not written for. Re-run the benchmark in the app (Help → Run evaluation) or with `npx vitest run`.
 
@@ -94,7 +94,6 @@ GitHub Pages via `.github/workflows/deploy.yml`, which runs on push to `main`. T
 - The heuristic scores have not been validated with users.
 - The text rules are English-only and have low held-out recall.
 - Scanned PDFs are not supported.
-- The mobile layout at 320 px still has a horizontal overflow on the Overview page.
 - Costs and time estimates are modeled.
 
 ## Roadmap

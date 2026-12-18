@@ -49,7 +49,6 @@ react, typescript, vite, tailwindcss, recharts, pdfjs, vitest, playwright, axe-c
 - All data is fictional or synthetic.
 - The heuristic is not clinically or legally validated, and no user study has been done.
 - Extraction recall is low on unseen text.
-- There is a mobile 320 px overflow on Overview.
 
 ## AI disclosure
 The code and docs were written with an AI coding assistant (Claude) under the author's direction. The app contains no AI.
